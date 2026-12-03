@@ -226,6 +226,23 @@ export function SearchField(props: { id: string; value: string; onChange: (text:
   );
 }
 
+// Looks like the search field, but opens a search elsewhere (Hjem opens the Søg sheet, S-025). The
+// placeholder is its visible text; the label is what VoiceOver reads.
+export function SearchButton({ label, placeholder, onClick }: { label: string; placeholder: string; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={label}
+      aria-haspopup="dialog"
+      className="flex min-h-12 w-full items-center gap-[12px] rounded-field bg-surface-muted px-[16px] text-left text-lg text-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+    >
+      <Search aria-hidden="true" className="size-5 shrink-0" />
+      <span className="min-w-0 flex-1 truncate">{placeholder}</span>
+    </button>
+  );
+}
+
 export function MessageState({ title, body }: { title: string; body?: string }) {
   return (
     <div className="rounded-card border border-dashed border-border px-6 py-10 text-center" role="status">

@@ -1,5 +1,5 @@
-// Adding things (S-021, S-022, S-024): the menu asks where, the place is preset and stays a field;
-// the group guessed, no guessed date; a month outside the fridge and a day in it; the size's unit;
+// Adding things (S-021, S-022, S-024, S-025): the menu asks where, the place is preset and stays a
+// field; the group guessed silently, no guessed date; a month outside the fridge and a day in it; the size's unit;
 // one line for the same thing; "Brug snart"; search; undo.
 
 import { expect, test } from '@playwright/test';
@@ -21,7 +21,7 @@ test('Tilføj asks where, presets that place, and adds three things in a row, th
   const name = page.locator('#add-name');
 
   await name.fill('Hakket oksekød 8-12%');
-  await expect(sheet.getByText('Slags:')).toContainText('Kød og fjerkræ');
+  await expect(sheet).not.toContainText('Slags'); // guessed, not asked (S-025)
   await expect(sheet.getByText(/Brug senest|Dato:/)).toHaveCount(0);
   await name.press('Enter');
   await expect(name).toHaveValue('');
@@ -35,6 +35,7 @@ test('Tilføj asks where, presets that place, and adds three things in a row, th
 
   await page.getByRole('link', { name: /^Fryser/ }).click();
   await expect(page.locator('main li')).toHaveCount(3);
+  await expect(page.getByRole('region', { name: 'Kød og fjerkræ' }).getByRole('button', { name: /^Hakket oksekød/ })).toBeVisible(); // the group guessed
   await expect(page.getByRole('button', { name: /^Frosne ærter/ })).toBeVisible(); // a capital first letter
   await expect(page.locator('main')).not.toContainText('Dato:');
 });
@@ -171,6 +172,18 @@ test('Søg finds across places and opens a thing; a place\'s own search finds on
   await page.getByRole('link', { name: /^Skabe/ }).click();
   await page.getByRole('searchbox', { name: 'Søg i skabe' }).fill('mælk');
   await expect(page.locator('main li')).toHaveText([/Letmælk/]);
+});
+
+test('the search field on Hjem opens Søg with the cursor in it (S-025)', async ({ page }) => {
+  await openApp(page);
+  await seed(page, { items: [{ name: 'Letmælk', placeId: 'pantry', category: 'dairy' }] });
+  const field = page.getByRole('main').getByRole('button', { name: 'Søg i alt, du har' });
+  await expect(field).toBeVisible();
+  await field.click();
+  const searchbox = page.getByRole('searchbox', { name: 'Søg i alt, du har' });
+  await expect(searchbox).toBeFocused();
+  await searchbox.fill('mælk');
+  await expect(topSheet(page).getByRole('listitem')).toHaveText([/Letmælk/]);
 });
 
 test('deleting a thing can be undone', async ({ page }) => {

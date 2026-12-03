@@ -3,7 +3,7 @@
 // elsewhere. The app shows only the date the user gave; it never estimates one.
 
 import { useState } from 'react';
-import { Button, FieldLabel, Notice, fieldClass, selectClass } from '../components/ui';
+import { Button, Notice, fieldClass, selectClass } from '../components/ui';
 import { formatDay, formatMonth, monthName } from '../i18n/format';
 import type { Lang, Strings } from '../i18n/strings';
 import type { Item } from '../inventory/model';
@@ -61,12 +61,21 @@ type DateValue = { date: string; precision: DatePrecision } | null;
 
 // Giving the date. `precision` comes from the place: a native day picker in the fridge, a month
 // and a year elsewhere. A month is stored as its last day.
+// "Fjern dato" sits at the end of the label's line (S-025), so giving a date adds no line.
 export function DateField({ idPrefix, precision, date, onChange, s, lang, thisYear }: { idPrefix: string; precision: DatePrecision; date: string | undefined; onChange: (date: DateValue) => void; s: Strings; lang: Lang; thisYear: number }) {
   return (
-    <fieldset className="flex flex-col gap-1">
-      <legend className="contents">
-        <FieldLabel optional={s.optional}>{s.keep.dateLabel}</FieldLabel>
-      </legend>
+    <fieldset aria-labelledby={`${idPrefix}-date-label`} className="flex flex-col gap-1">
+      <div className="mb-1 flex flex-wrap items-center justify-between gap-x-[8px]">
+        <span id={`${idPrefix}-date-label`} className="font-semibold">
+          {s.keep.dateLabel} <span className="font-normal text-muted">({s.optional})</span>
+        </span>
+        {date ? (
+          // 44 px to tap, without making the line taller.
+          <Button variant="link" onClick={() => onChange(null)} className="-my-[10px] -mr-[6px]">
+            {s.keep.removeDate}
+          </Button>
+        ) : null}
+      </div>
       {precision === 'day' ? (
         <input id={`${idPrefix}-date`} type="date" aria-label={s.keep.dateLabel} value={date ?? ''} onChange={(e) => onChange(e.target.value ? { date: e.target.value, precision: 'day' } : null)} className={fieldClass} />
       ) : NATIVE_MONTH ? (
@@ -84,11 +93,6 @@ export function DateField({ idPrefix, precision, date, onChange, s, lang, thisYe
       ) : (
         <MonthSelects idPrefix={idPrefix} date={date} onChange={onChange} s={s} lang={lang} thisYear={thisYear} />
       )}
-      {date ? (
-        <Button variant="link" onClick={() => onChange(null)} className="self-start">
-          {s.keep.removeDate}
-        </Button>
-      ) : null}
     </fieldset>
   );
 }

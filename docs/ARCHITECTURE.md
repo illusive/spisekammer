@@ -6,7 +6,7 @@
 - **Routes:** hash routes (`web/src/router.ts`), with relative paths, so the app runs from any static host.
 - **Text:** `web/src/i18n/strings.ts` in Danish and English; formatting in `web/src/i18n/format.ts`.
 - **Preferences** (language, the order of places, the last place used): `web/src/settings/preferences.ts`, in localStorage (`spisekammer.preferences.v1`).
-- **Parts (S-024):** `web/src/components/` — `ui.tsx` (buttons, rows, sections, notices, fields, page), `sheet.tsx` (the bottom sheet, its header, the confirm sheet), `toast.tsx` (`useToast`, with an optional action such as Fortryd), `Stepper.tsx`, `BottomNav.tsx` (Shelfwise's floating menu). Hjem and a place's page share `inventory/useInventoryActions.tsx`: the menu, "Hvor lægger du ting?", the add, search and thing sheets, and the messages.
+- **Parts (S-024):** `web/src/components/` — `ui.tsx` (buttons, rows, sections, notices, fields, page), `sheet.tsx` (the bottom sheet, its header, the confirm sheet), `toast.tsx` (`useToast`, with an optional action such as Fortryd, and an `info` tone, S-025), `Stepper.tsx`, `BottomNav.tsx` (Shelfwise's floating menu). Hjem and a place's page share `inventory/useInventoryActions.tsx`: the menu, "Hvor lægger du ting?", the add, search and thing sheets, and the messages.
 
 ```
 web/src/

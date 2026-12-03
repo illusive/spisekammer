@@ -293,7 +293,7 @@ Each entry records the decision, why, and what else was considered. Superseded e
 
 - **Date:** 2026-11-26
 - **Decisions (owner):**
-  - **Shelfwise's floating menu** on Hjem and a place's page: Tilføj · **Scan** (the big centre button) · Søg. Icon-only, labelled for VoiceOver. Hjem loses its search field and Scan/Tilføj buttons; a place's page keeps its own search.
+  - **Shelfwise's floating menu** on Hjem and a place's page: Tilføj · **Scan** (the big centre button) · Søg. Icon-only, labelled for VoiceOver. Hjem loses its search field and Scan/Tilføj buttons (the search field is back as a way into Søg: S-025); a place's page keeps its own search.
   - **Asking where:** Scan and Tilføj ask "Hvor lægger du ting?" (one tap per place, the last used marked), and the place is preset in what follows, still changeable in the form. On a place's page, and with only one place, it does not ask.
   - **Søg** is a sheet over the page: the field spans the full width under the title and takes focus; results are grouped under their place (its icon, name and how many match), in the places' order; a result opens the thing on top. The sheet is tall from the start, so the field does not move while typing (owner, after trying it).
   - **The month wheel:** where the browser has a native month field (the iPhone, Android), it is used; elsewhere the two dropdowns stay.
@@ -311,3 +311,16 @@ Each entry records the decision, why, and what else was considered. Superseded e
   - lists keep their list role in Safari
   - dead code removed: the install-progress messages, the unused update check, unused helpers and strings
 - **Not checked:** on the owner's iPhone (the wheel, the menu above the home bar, scanning a known barcode). The "Du har allerede" choices are not covered by e2e, since a test cannot hand the scanner a barcode; the model under them is unit-tested.
+
+## S-025: Search on Hjem, the add form on one screen
+
+- **Date:** 2026-12-03
+- **Why (owner, after using S-024):** searching took a trip to the menu, and the add sheet ran past the screen, so adding meant scrolling to reach the button.
+- **Decisions (owner):**
+  - **A search field on Hjem**, under "Hvad har du?". It is a way into Søg, not a second search: tapping it opens the Søg sheet with the cursor in its field (the sheet opens inside the tap, so the iPhone's keyboard comes up). The menu's Søg does the same.
+  - **No "Slags" when adding.** The group is still guessed from the name (or taken from the lookup or the barcode memory) and still groups things on a place's page; it can be changed in the thing's sheet.
+  - **The add form fits one screen** at iPhone size, the date included: closer fields, size and count side by side (the count wraps under with large text), and "Fjern dato" at the end of the date's label line.
+  - **The Tilføj button is always in view:** it sits at the bottom of the sheet and stays there when the form scrolls (large text, a short screen, the keyboard).
+  - **The lookup's "not found" and "offline" are a floating message** at the top (an "i", 5 seconds), shorter: "Varen blev ikke fundet – skriv navnet." The short lines (looking up, the Open Food Facts credit, known from an earlier scan) are one line under the sheet's title. The barcode is still remembered as before; the message no longer says so.
+- **Checked:** e2e in WebKit (iPhone 13) and Chromium (Pixel 7): the add and scan forms do not scroll, the button is in view with large text and on a short screen, the Hjem field opens Søg focused.
+- **Not checked:** on the owner's iPhone: the keyboard coming up from the Hjem field and the menu's Søg, the button above the keyboard, and the not-found message after scanning an unknown barcode (a test cannot hand the scanner a barcode).

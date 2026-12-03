@@ -71,7 +71,6 @@ export interface Strings {
   name: string;
   namePlaceholder: string;
   nameMissing: string;
-  change: string;
   place: string;
   count: string;
   size: string;
@@ -287,7 +286,6 @@ export const strings: Record<Lang, Strings> = {
     name: 'Hvad er det?',
     namePlaceholder: 'Fx letmælk',
     nameMissing: 'Skriv, hvad det er.',
-    change: 'Skift',
     place: 'Sted',
     count: 'Antal',
     size: 'Størrelse',
@@ -308,8 +306,8 @@ export const strings: Record<Lang, Strings> = {
     scanPrivacy: 'Med internet sender appen kun stregkoden til Open Food Facts for at finde varens navn.',
     lookingUp: 'Slår varen op …',
     productFrom: (source) => `Varens navn er fra ${source}.`,
-    lookupNotFound: 'Varen blev ikke fundet. Skriv navnet – så husker appen stregkoden næste gang.',
-    lookupOffline: 'Varen kan ikke slås op uden internet. Skriv navnet – så husker appen stregkoden næste gang.',
+    lookupNotFound: 'Varen blev ikke fundet – skriv navnet.',
+    lookupOffline: 'Uden internet kan varen ikke slås op – skriv navnet.',
     alreadyHave: (where) => `Du har allerede: ${where}.`,
     inPlace: (n, place) => `${n} i ${place.toLowerCase()}`,
     addMore: (n) => `Læg ${n} til`,
@@ -513,7 +511,6 @@ export const strings: Record<Lang, Strings> = {
     name: 'What is it?',
     namePlaceholder: 'E.g. milk',
     nameMissing: 'Enter what it is.',
-    change: 'Change',
     place: 'Place',
     count: 'Number',
     size: 'Size',
@@ -534,8 +531,8 @@ export const strings: Record<Lang, Strings> = {
     scanPrivacy: 'With internet, the app sends only the barcode to Open Food Facts to find the product name.',
     lookingUp: 'Looking up the product …',
     productFrom: (source) => `Product name from ${source}.`,
-    lookupNotFound: 'The product was not found. Type the name – the app remembers the barcode next time.',
-    lookupOffline: 'The product cannot be looked up without internet. Type the name – the app remembers the barcode next time.',
+    lookupNotFound: 'Product not found – type the name.',
+    lookupOffline: 'No internet to look it up – type the name.',
     alreadyHave: (where) => `You already have: ${where}.`,
     inPlace: (n, place) => `${n} in the ${place.toLowerCase()}`,
     addMore: (n) => `Add ${n}`,

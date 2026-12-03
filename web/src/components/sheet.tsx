@@ -112,7 +112,7 @@ export function Sheet({ open, onClose, labelledBy, dismissOnBackdrop = true, chi
     >
       {/* The sheet is a plain box; this part has its own height limit and scrolls (S-018: no flex,
           no "open" selector, so older Safari lays it out the same). */}
-      <div className="sheet-body scroll-pt-24 overflow-y-auto overscroll-contain px-[18px] pt-4 pb-[max(1.5rem,env(safe-area-inset-bottom))]">{open ? children : last.current}</div>
+      <div className="sheet-body scroll-pt-24 scroll-pb-24 overflow-y-auto overscroll-contain px-[18px] pt-4 pb-[max(1.5rem,env(safe-area-inset-bottom))]">{open ? children : last.current}</div>
     </dialog>
   );
 }

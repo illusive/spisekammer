@@ -1,9 +1,12 @@
-// The fields for a new thing, shared by "Tilføj" and the scanner (S-006, S-021, S-022): where it
-// goes (buttons, or a dropdown above three places), a name (its group, "Slags", is guessed from the
-// name until the user picks one), the count, an optional size (a number with a unit dropdown) and
-// an optional date: a day in the fridge, a month elsewhere. The place stays for the next thing.
+// The fields for a new thing, shared by "Tilføj" and the scanner (S-006, S-021, S-022, S-025): where
+// it goes (buttons, or a dropdown above three places), a name, an optional size (a number with a
+// unit dropdown) beside the count, and an optional date: a day in the fridge, a month elsewhere. The
+// place stays for the next thing.
+// One screen (S-025): no "Slags" here (it is guessed from the name or the lookup, and can be changed
+// in the thing's sheet), and the button stays at the bottom of the sheet even when the form scrolls
+// (large text, the keyboard).
 
-import { useRef, useState, type ReactNode } from 'react';
+import { useRef, useState } from 'react';
 import { Stepper } from '../components/Stepper';
 import { Button, FieldLabel, fieldClass } from '../components/ui';
 import type { Lang, Strings } from '../i18n/strings';
@@ -11,7 +14,6 @@ import { DateField } from '../keeping/DateInfo';
 import { precisionFor, type DatePrecision } from '../keeping/rules';
 import { tidyName } from '../lib/name';
 import { placeOf } from '../places';
-import { CategorySelect } from './CategorySelect';
 import { guessCategory, type Category } from './categories';
 import { MAX_COUNT, type NewItem } from './model';
 import { useOrderedPlaces } from './orderedPlaces';
@@ -35,16 +37,13 @@ export function ItemForm(props: {
   idPrefix: string;
   lang: Lang;
   s: Strings;
-  status?: ReactNode;
   autofocusName?: boolean;
   submitLabel: string;
   onSubmit: (item: NewItem) => void;
 }) {
-  const { start, placeId, onPlace, idPrefix, lang, s, status, autofocusName, submitLabel, onSubmit } = props;
+  const { start, placeId, onPlace, idPrefix, lang, s, autofocusName, submitLabel, onSubmit } = props;
   const [name, setName] = useState(start.name ?? '');
-  const [found, setFound] = useState<Category | null>(start.category ?? null); // from a scan's lookup
-  const [chosen, setChosen] = useState<Category | null>(null); // the user's pick, else guessed
-  const [showGroups, setShowGroups] = useState(false);
+  const [found, setFound] = useState<Category | null>(start.category ?? null); // from a scan's lookup or memory
   const [count, setCount] = useState(start.count ?? 1);
   const [size, setSize] = useState<{ text: string; unit: SizeUnit }>(() => sizeStart(undefined, undefined, start.size, lang));
   const [date, setDate] = useState<{ date: string; precision: DatePrecision } | null>(null);
@@ -57,7 +56,7 @@ export function ItemForm(props: {
   // A day given in the fridge does not fit the month field elsewhere, or the other way.
   const shownDate = date?.precision === precision ? date : null;
 
-  const category: Category = chosen ?? found ?? guessCategory(name) ?? 'other';
+  const category: Category = found ?? guessCategory(name) ?? 'other';
 
   const submit = () => {
     const trimmed = tidyName(name);
@@ -80,8 +79,6 @@ export function ItemForm(props: {
     // Ready for the next one, in the same place and with the same unit.
     setName('');
     setFound(null);
-    setChosen(null);
-    setShowGroups(false);
     setCount(1);
     setSize((sz) => ({ text: '', unit: sz.unit }));
     setDate(null);
@@ -93,7 +90,7 @@ export function ItemForm(props: {
 
   return (
     <form
-      className="flex flex-col gap-5"
+      className="flex flex-col gap-3"
       onSubmit={(e) => {
         e.preventDefault();
         submit();
@@ -140,33 +137,23 @@ export function ItemForm(props: {
             {s.nameMissing}
           </p>
         ) : null}
-        {status ? <div className="text-sm text-muted">{status}</div> : null}
-        <p className="flex flex-wrap items-center gap-x-[8px] text-sm text-muted">
-          <span>
-            {s.keep.whatIsIt}: <span className="font-semibold text-text">{s.categories[category]}</span>
-          </span>
-          <Button variant="link" onClick={() => setShowGroups((v) => !v)} aria-expanded={showGroups} aria-controls={`${idPrefix}-group`} className="text-text">
-            {showGroups ? s.close : s.change}
-          </Button>
-        </p>
-        {showGroups ? (
-          <CategorySelect
-            id={`${idPrefix}-group`}
-            value={category}
-            onChange={(c) => {
-              setChosen(c);
-              setShowGroups(false);
-            }}
-            s={s}
-          />
-        ) : null}
       </div>
-      <Stepper label={s.count} value={count} min={1} max={MAX_COUNT} onChange={setCount} />
-      <SizeField idPrefix={idPrefix} text={size.text} unit={size.unit} onChange={(text, unit) => setSize({ text, unit })} s={s} />
+      {/* Side by side; with large text the count wraps under the size. */}
+      <div className="flex flex-wrap items-end gap-x-[12px] gap-y-3">
+        <div className="min-w-[10rem] flex-1">
+          <SizeField idPrefix={idPrefix} text={size.text} unit={size.unit} onChange={(text, unit) => setSize({ text, unit })} s={s} />
+        </div>
+        <Stepper label={s.count} value={count} min={1} max={MAX_COUNT} onChange={setCount} stacked />
+      </div>
       <DateField idPrefix={idPrefix} precision={precision} date={shownDate?.date} onChange={setDate} s={s} lang={lang} thisYear={new Date().getFullYear()} />
-      <Button type="submit" variant="primary" arrow>
-        {submitLabel}
-      </Button>
+      {/* Stays at the bottom of the sheet while the form scrolls under it; it takes over the sheet's
+          bottom padding (and the home bar's inset). Sticky stops at the padding's edge, hence the
+          negative bottom. */}
+      <div className="sticky -bottom-[max(1.5rem,env(safe-area-inset-bottom))] z-10 -mx-[18px] -mb-[max(1.5rem,env(safe-area-inset-bottom))] border-t border-line-soft bg-background px-[18px] pt-3 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+        <Button type="submit" variant="primary" arrow>
+          {submitLabel}
+        </Button>
+      </div>
     </form>
   );
 }

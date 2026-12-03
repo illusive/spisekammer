@@ -1,10 +1,11 @@
-// Hjem (S-005, S-023, S-024): the wordmark and the gear, "Hvad har du?", "Brug snart" (things whose
-// date is near or past, across all places), then the places with how much is in each, and
-// "Rediger" to Steder (S-020). Scan, Tilføj and Søg are in the floating menu.
+// Hjem (S-005, S-023, S-024, S-025): the wordmark and the gear, "Hvad har du?", a search field that
+// opens Søg, "Brug snart" (things whose date is near or past, across all places), then the places
+// with how much is in each, and "Rediger" to Steder (S-020). Scan, Tilføj and Søg are also in the
+// floating menu.
 
 import { Pencil } from 'lucide-react';
 import { useRef } from 'react';
-import { Bubble, ButtonLink, LinkRow, Page, RowLine, RowList, Section, SettingsButton, Wordmark, pageTitleClass } from '../components/ui';
+import { Bubble, ButtonLink, LinkRow, Page, RowLine, RowList, SearchButton, Section, SettingsButton, Wordmark, pageTitleClass } from '../components/ui';
 import { today } from '../i18n/format';
 import type { Lang, Strings } from '../i18n/strings';
 import { ItemRow } from '../inventory/ItemRow';
@@ -25,7 +26,7 @@ export function HomeScreen({ lang, s }: { lang: Lang; s: Strings }) {
   const places = useOrderedPlaces(s);
   const heading = useRef<HTMLHeadingElement>(null);
   usePageTitle('', s.appTitle, heading);
-  const { openThing, element } = useInventoryActions({ placeId: null, lang, s });
+  const { openThing, openSearch, element } = useInventoryActions({ placeId: null, lang, s });
 
   const day = today();
   // Use soon: past, today or within the place's window (rules.urgency), the earliest first.
@@ -43,6 +44,9 @@ export function HomeScreen({ lang, s }: { lang: Lang; s: Strings }) {
         {s.homeTitle}
       </h1>
       {loaded && items.length === 0 ? <p className="mt-3 text-muted">{s.emptyHome}</p> : null}
+      <div className="mt-5">
+        <SearchButton label={s.searchLabel} placeholder={s.searchPlaceholder} onClick={openSearch} />
+      </div>
 
       {soon.length > 0 ? (
         <Section id="use-soon" title={s.keep.useSoon} count={soon.length} className="mt-6">

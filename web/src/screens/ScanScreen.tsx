@@ -3,6 +3,8 @@
 // "do I have this?". A new barcode is filled from this phone's memory (what the user settled on last
 // time, S-024) or looked up on Open Food Facts (online only), then added with the usual fields. The
 // place starts on the one chosen before scanning (S-024) and can be changed in the form.
+// The form fits one screen (S-025): where the name came from is one short line under the title, and
+// "not found" or "offline" is a floating message, not a paragraph in the form.
 
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { Sheet, SheetHeader } from '../components/sheet';
@@ -146,6 +148,8 @@ function NewThingSheet({ code, placeId, onPlace, lang, s, onDone, onCancel }: Sh
   const [known] = useState(() => (code ? inventory.get().products[code] : undefined));
   const [found, setFound] = useState<FormStart | null>(null);
   const [lookup, setLookup] = useState<'looking' | 'found' | 'notFound' | 'offline' | null>(null);
+  // Its own message, inside the sheet, so it shows above the dimmed page (the sheet is in the top layer).
+  const { show, toast } = useToast();
 
   useEffect(() => {
     if (!code || known) return;
@@ -155,6 +159,7 @@ function NewThingSheet({ code, placeId, onPlace, lang, s, onDone, onCancel }: Sh
       if (!live) return;
       if (result.kind !== 'found') {
         setLookup(result.kind);
+        show(result.kind === 'offline' ? s.lookupOffline : s.lookupNotFound, { tone: 'info' });
         return;
       }
       const p = result.product;
@@ -164,18 +169,25 @@ function NewThingSheet({ code, placeId, onPlace, lang, s, onDone, onCancel }: Sh
     return () => {
       live = false;
     };
-  }, [code, known]);
+  }, [code, known, show, s]);
 
   const start: FormStart = { ...(code ? { barcode: code } : {}), ...(known ? startFrom(known) : found ?? {}) };
-  const status = known ? s.knownBarcode : lookup === 'looking' ? s.lookingUp : lookup === 'found' ? s.productFrom(OFF_ATTRIBUTION) : lookup === 'notFound' ? s.lookupNotFound : lookup === 'offline' ? s.lookupOffline : null;
+  const status = known ? s.knownBarcode : lookup === 'looking' ? s.lookingUp : lookup === 'found' ? s.productFrom(OFF_ATTRIBUTION) : null;
 
   return (
     <>
-      <SheetHeader id={TITLE_ID} title={code ? s.addTitle : s.noBarcode} closeLabel={s.close} onClose={onCancel} autofocus={!!code} />
+      <SheetHeader id={TITLE_ID} title={code ? s.addTitle : s.noBarcode} closeLabel={s.close} onClose={onCancel} autofocus={!!code}>
+        {status ? (
+          <p role="status" className="text-sm text-muted">
+            {status}
+          </p>
+        ) : null}
+      </SheetHeader>
       <div className="pt-4">
         {/* The lookup answers after the form has opened: a fresh form with what it found. */}
-        <ItemForm key={found ? 'found' : 'start'} start={start} placeId={placeId} onPlace={onPlace} idPrefix="scan" lang={lang} s={s} status={status} autofocusName={!code} submitLabel={s.add} onSubmit={(item) => onDone(addThing(item, s))} />
+        <ItemForm key={found ? 'found' : 'start'} start={start} placeId={placeId} onPlace={onPlace} idPrefix="scan" lang={lang} s={s} autofocusName={!code} submitLabel={s.add} onSubmit={(item) => onDone(addThing(item, s))} />
       </div>
+      {toast}
     </>
   );
 }

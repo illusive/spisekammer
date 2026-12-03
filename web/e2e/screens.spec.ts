@@ -29,8 +29,7 @@ test('the add form and a thing\'s sheet: fields one height, targets big enough',
   await seed(page, { items: [{ name: 'Letmælk', placeId: 'pantry', category: 'dairy', date: '2030-05-31', datePrecision: 'month' }] });
 
   await openAdd(page, 'Skabe');
-  await page.locator('#add-name').fill('Pasta');
-  await topSheet(page).getByRole('button', { name: 'Skift' }).click();
+  await page.locator('#add-name').fill('Pasta'); // no "Slags" to open here any more (S-025)
   await expectEqualFields(topSheet(page));
   await expectTapTargets(topSheet(page));
   await page.keyboard.press('Escape');

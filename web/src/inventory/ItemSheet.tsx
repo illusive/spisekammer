@@ -7,7 +7,7 @@ import { Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { Sheet, SheetHeader } from '../components/sheet';
 import { Stepper } from '../components/Stepper';
-import type { ToastAction } from '../components/toast';
+import type { ShowToast } from '../components/toast';
 import { Button, Notice } from '../components/ui';
 import { today } from '../i18n/format';
 import type { Lang, Strings } from '../i18n/strings';
@@ -25,7 +25,7 @@ import { itemSummary } from './summary';
 
 const TITLE_ID = 'item-sheet-title';
 
-export function ItemSheet({ openId, onClose, onMessage, lang, s }: { openId: string | null; onClose: () => void; onMessage: (text: string, action?: ToastAction) => void; lang: Lang; s: Strings }) {
+export function ItemSheet({ openId, onClose, onMessage, lang, s }: { openId: string | null; onClose: () => void; onMessage: ShowToast; lang: Lang; s: Strings }) {
   const { items } = useInventory();
   const item = items.find((i) => i.id === openId);
   const [zero, setZero] = useState(false);
@@ -33,7 +33,7 @@ export function ItemSheet({ openId, onClose, onMessage, lang, s }: { openId: str
   // Deleting, from "Slet" or by closing at 0: at once, and "Fortryd" puts it back as it was.
   const removeNow = (gone: Item) => {
     inventory.remove(gone.id);
-    onMessage(s.removed(gone.name), { label: s.undo, run: () => inventory.restore(gone) });
+    onMessage(s.removed(gone.name), { action: { label: s.undo, run: () => inventory.restore(gone) } });
   };
 
   const close = () => {
